@@ -1,0 +1,100 @@
+.toasts {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 4000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  max-width: min(380px, calc(100vw - 32px));
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  background: var(--cal);
+  border: 1px solid var(--borde);
+  border-left: 3px solid var(--azul-700);
+  border-radius: var(--radio-sm);
+  box-shadow: var(--sombra-lg);
+  animation: toast-entra 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes toast-entra {
+  from { opacity: 0; transform: translateX(28px) scale(0.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+.toast__icono {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  margin-top: 2px;
+  color: var(--azul-700);
+}
+
+.toast__texto {
+  flex: 1;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--texto);
+}
+
+.toast__cerrar {
+  flex-shrink: 0;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--tinta-suave);
+  padding: 0 2px;
+  transition: color var(--transicion);
+}
+.toast__cerrar:hover { color: var(--texto); }
+
+.toast--exito { border-left-color: var(--exito); }
+.toast--exito .toast__icono { color: var(--exito); }
+.toast--error { border-left-color: var(--error); }
+.toast--error .toast__icono { color: var(--error); }
+.toast--info  { border-left-color: var(--oro-500); }
+.toast--info  .toast__icono { color: var(--oro-700); }
+
+/* --- Confirmación --- */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 4100;
+  background: rgba(14, 32, 68, 0.42);
+  backdrop-filter: blur(3px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  animation: aparecer 0.2s ease both;
+}
+
+.confirm-caja {
+  background: var(--cal);
+  border-radius: var(--radio-md);
+  padding: 30px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: var(--sombra-lg);
+  border-top: 3px solid var(--oro-500);
+  animation: aparecer 0.28s ease both;
+}
+
+.confirm-caja h3 { margin-bottom: 10px; }
+.confirm-caja p { color: var(--texto-suave); font-size: 0.92rem; }
+
+.confirm-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+@media (max-width: 520px) {
+  .toasts { left: 16px; right: 16px; bottom: 16px; max-width: none; }
+}

@@ -1,52 +1,557 @@
-/* Importamos la fuente Poppins de Google */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+/* ==================================================================
+   FELIPA HOME & DECO — Sistema de diseño
+   Inspiración: azulejo mediterráneo, cal, travertino, lino y olivo.
+   ================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Jost:wght@300;400;500;600&display=swap');
 
 :root {
-  /* Paleta de Colores - Cámbialos si no te gustan */
-  --primary: #1a1a1a;       /* Negro suave para fondo oscuro */
-  --accent: #007bff;        /* Azul brillante para botones/links */
-  --accent-hover: #0056b3;  /* Azul más oscuro para hover */
-  --bg-light: #d0d3d6;      /* Gris muy claro para fondos */
-  --text-main: #333333;     /* Texto principal */
-  --text-light: #666666;    /* Texto secundario */
-  --white: #ffffff;
-  --shadow: 0 4px 6px rgba(0, 0, 0, 0.1); /* Sombrita suave */
-  --radius: 8px;            /* Borde redondeado estándar */
+  /* --- Azules de azulejo (del isologo) --- */
+  --azul-900: #0E2044;
+  --azul-800: #14294F;
+  --azul-700: #1B3A73;   /* cobalto principal */
+  --azul-600: #26529A;
+  --azul-400: #7A9BC9;   /* azul porcelana */
+  --azul-200: #C4D4E8;
+  --azul-50:  #EDF2F9;
+
+  /* --- Oro / latón --- */
+  --oro-700: #8E6F35;
+  --oro-500: #C0A062;
+  --oro-300: #DCC894;
+  --oro-100: #F0E6D2;
+
+  /* --- Neutros cálidos: cal, arena, travertino, lino --- */
+  --cal:     #FFFDFA;
+  --crema:   #FBF7F1;
+  --arena:   #F4EDE3;
+  --lino:    #E9DFD1;
+  --piedra:  #D6C9B8;
+
+  /* --- Tinta --- */
+  --carbon:  #2C2823;
+  --tinta:   #5F584F;
+  --tinta-suave: #8C8479;
+
+  /* --- Semánticos --- */
+  --exito:   #4F6F52;
+  --alerta:  #B07D2E;
+  --error:   #9B4A3B;
+
+  /* --- Aliases legibles usados en los componentes --- */
+  --fondo: var(--crema);
+  --superficie: var(--cal);
+  --borde: #E5DBCB;
+  --borde-fuerte: var(--piedra);
+  --texto: var(--carbon);
+  --texto-suave: var(--tinta);
+  --primario: var(--azul-700);
+  --primario-hover: var(--azul-800);
+  --acento: var(--oro-500);
+
+  /* --- Tipografía --- */
+  --fuente-display: 'Cormorant Garamond', 'Georgia', serif;
+  --fuente-texto: 'Jost', 'Helvetica Neue', system-ui, sans-serif;
+
+  /* --- Espaciado y formas --- */
+  --radio-xs: 3px;
+  --radio-sm: 6px;
+  --radio-md: 10px;
+  --radio-lg: 18px;
+  --radio-pill: 999px;
+
+  --sombra-sm: 0 1px 2px rgba(44, 40, 35, 0.05);
+  --sombra-md: 0 6px 20px -8px rgba(44, 40, 35, 0.16);
+  --sombra-lg: 0 22px 48px -20px rgba(27, 58, 115, 0.28);
+
+  --ancho-max: 1240px;
+  --nav-alto: 78px;
+
+  --transicion: 220ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-* {
+/* ------------------------------------------------------------------ */
+/*  RESET                                                              */
+/* ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  font-family: 'Poppins', sans-serif;
-  background-color: var(--bg-light);
-  color: var(--text-main);
-  line-height: 1.6;
+  font-family: var(--fuente-texto);
+  font-weight: 400;
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--texto);
+  background-color: var(--fondo);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
 }
 
-/* Hacemos que los links no tengan la raya azul fea por defecto */
+img {
+  max-width: 100%;
+  display: block;
+}
+
 a {
-  text-decoration: none;
   color: inherit;
-  transition: 0.3s;
+  text-decoration: none;
+  transition: color var(--transicion);
 }
 
-/* Utilidad para contenedores */
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 20px;
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
-/* Estilos de botones generales */
 button {
-  font-family: 'Poppins', sans-serif;
-  transition: all 0.2s ease;
+  cursor: pointer;
+  background: none;
+  border: none;
 }
-button:active {
-  transform: scale(0.98);
+
+:focus-visible {
+  outline: 2px solid var(--azul-600);
+  outline-offset: 3px;
+  border-radius: var(--radio-xs);
+}
+
+::selection {
+  background: var(--azul-200);
+  color: var(--azul-900);
+}
+
+/* Scrollbar discreta y en tono de la marca */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: var(--arena); }
+::-webkit-scrollbar-thumb {
+  background: var(--piedra);
+  border-radius: var(--radio-pill);
+  border: 3px solid var(--arena);
+}
+::-webkit-scrollbar-thumb:hover { background: var(--azul-400); }
+
+/* ------------------------------------------------------------------ */
+/*  TIPOGRAFÍA                                                         */
+/* ------------------------------------------------------------------ */
+
+h1, h2, h3, h4 {
+  font-family: var(--fuente-display);
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--azul-900);
+  letter-spacing: -0.005em;
+}
+
+h1 { font-size: clamp(2.4rem, 5.5vw, 4rem); }
+h2 { font-size: clamp(1.9rem, 3.8vw, 2.9rem); }
+h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); }
+h4 { font-size: 1.2rem; }
+
+/* Etiqueta en versalitas con tracking amplio: firma gráfica del logo */
+.eyebrow {
+  font-family: var(--fuente-texto);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--oro-700);
+}
+
+.serif { font-family: var(--fuente-display); }
+
+.texto-suave { color: var(--texto-suave); }
+
+/* Filete ornamental: línea — rombo — línea, como en la etiqueta impresa */
+.filete {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--azul-400);
+}
+.filete::before,
+.filete::after {
+  content: '';
+  height: 1px;
+  width: clamp(30px, 8vw, 80px);
+  background: currentColor;
+  opacity: 0.55;
+}
+.filete-rombo {
+  width: 6px;
+  height: 6px;
+  transform: rotate(45deg);
+  background: var(--oro-500);
+}
+
+/* ------------------------------------------------------------------ */
+/*  LAYOUT                                                             */
+/* ------------------------------------------------------------------ */
+
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+.contenedor-angosto {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  padding-inline: clamp(18px, 4vw, 40px);
+}
+
+.seccion { padding-block: clamp(56px, 9vw, 104px); }
+.seccion-sm { padding-block: clamp(36px, 5vw, 60px); }
+
+.app-layout {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+.app-main { flex: 1; }
+
+.cabecera-seccion {
+  text-align: center;
+  max-width: 620px;
+  margin: 0 auto clamp(32px, 5vw, 56px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+/* ------------------------------------------------------------------ */
+/*  AZULEJO — textura de marca                                          */
+/* ------------------------------------------------------------------ */
+
+.azulejo-fondo {
+  background-color: var(--azul-800);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%237A9BC9' stroke-width='1.1' opacity='.42'%3E%3Cpath d='M36 20c4 5 4 11 0 16-4-5-4-11 0-16zM36 52c-4-5-4-11 0-16 4 5 4 11 0 16zM20 36c5-4 11-4 16 0-5 4-11 4-16 0zM52 36c-5 4-11 4-16 0 5-4 11-4 16 0z'/%3E%3Ccircle cx='36' cy='36' r='2.4'/%3E%3Cpath d='M0 0c6 2 10 6 12 12M72 0c-6 2-10 6-12 12M0 72c6-2 10-6 12-12M72 72c-6-2-10-6-12-12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.azulejo-claro {
+  background-color: var(--arena);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%231B3A73' stroke-width='1' opacity='.14'%3E%3Cpath d='M36 20c4 5 4 11 0 16-4-5-4-11 0-16zM36 52c-4-5-4-11 0-16 4 5 4 11 0 16zM20 36c5-4 11-4 16 0-5 4-11 4-16 0zM52 36c-5 4-11 4-16 0 5-4 11-4 16 0z'/%3E%3Ccircle cx='36' cy='36' r='2.4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Cenefa fina de azulejo: sirve de separador entre secciones */
+.cenefa {
+  height: 26px;
+  background-color: var(--azul-700);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cg fill='%23FBF7F1' opacity='.85'%3E%3Cpath d='M13 4l2.6 6.4L22 13l-6.4 2.6L13 22l-2.6-6.4L4 13l6.4-2.6z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 26px 26px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  BOTONES                                                            */
+/* ------------------------------------------------------------------ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 28px;
+  border-radius: var(--radio-sm);
+  font-family: var(--fuente-texto);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+  transition: all var(--transicion);
+  white-space: nowrap;
+  text-align: center;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+.btn-primario {
+  background: var(--azul-700);
+  color: var(--cal);
+  border-color: var(--azul-700);
+}
+.btn-primario:hover:not(:disabled) {
+  background: var(--azul-900);
+  border-color: var(--azul-900);
+  box-shadow: var(--sombra-lg);
+}
+
+.btn-contorno {
+  background: transparent;
+  color: var(--azul-700);
+  border-color: var(--azul-700);
+}
+.btn-contorno:hover:not(:disabled) {
+  background: var(--azul-700);
+  color: var(--cal);
+}
+
+.btn-oro {
+  background: var(--oro-500);
+  color: var(--azul-900);
+  border-color: var(--oro-500);
+}
+.btn-oro:hover:not(:disabled) {
+  background: var(--oro-700);
+  color: var(--cal);
+  border-color: var(--oro-700);
+}
+
+.btn-claro {
+  background: var(--cal);
+  color: var(--azul-900);
+  border-color: var(--cal);
+}
+.btn-claro:hover:not(:disabled) { background: var(--oro-100); }
+
+.btn-fantasma {
+  background: transparent;
+  color: var(--texto-suave);
+  border-color: var(--borde);
+}
+.btn-fantasma:hover:not(:disabled) {
+  border-color: var(--azul-400);
+  color: var(--azul-700);
+  background: var(--azul-50);
+}
+
+.btn-peligro {
+  background: transparent;
+  color: var(--error);
+  border-color: color-mix(in srgb, var(--error) 35%, transparent);
+}
+.btn-peligro:hover:not(:disabled) { background: var(--error); color: var(--cal); }
+
+.btn-sm { padding: 9px 18px; font-size: 0.7rem; }
+.btn-bloque { width: 100%; }
+
+/* Enlace con subrayado que crece desde la izquierda */
+.enlace-sutil {
+  position: relative;
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--azul-700);
+  padding-bottom: 3px;
+}
+.enlace-sutil::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1px;
+  width: 100%;
+  background: var(--oro-500);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--transicion);
+}
+.enlace-sutil:hover::after { transform: scaleX(1); }
+
+/* ------------------------------------------------------------------ */
+/*  FORMULARIOS                                                        */
+/* ------------------------------------------------------------------ */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.campo-label {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.input,
+.select,
+.textarea {
+  width: 100%;
+  padding: 12px 15px;
+  background: var(--cal);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  font-size: 0.94rem;
+  color: var(--texto);
+  transition: border-color var(--transicion), box-shadow var(--transicion);
+}
+
+.input::placeholder,
+.textarea::placeholder { color: var(--tinta-suave); }
+
+.input:focus,
+.select:focus,
+.textarea:focus {
+  outline: none;
+  border-color: var(--azul-600);
+  box-shadow: 0 0 0 3px var(--azul-50);
+}
+
+.input:disabled,
+.select:disabled {
+  background: var(--arena);
+  color: var(--tinta-suave);
+  cursor: not-allowed;
+}
+
+.select {
+  appearance: none;
+  cursor: pointer;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235F584F' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+}
+
+.textarea { resize: vertical; min-height: 110px; line-height: 1.6; }
+
+.campo-error {
+  font-size: 0.8rem;
+  color: var(--error);
+}
+
+.mensaje {
+  padding: 12px 16px;
+  border-radius: var(--radio-sm);
+  font-size: 0.88rem;
+  border: 1px solid;
+}
+.mensaje-error {
+  background: color-mix(in srgb, var(--error) 8%, var(--cal));
+  border-color: color-mix(in srgb, var(--error) 30%, transparent);
+  color: var(--error);
+}
+.mensaje-info {
+  background: var(--azul-50);
+  border-color: var(--azul-200);
+  color: var(--azul-800);
+}
+
+/* ------------------------------------------------------------------ */
+/*  SUPERFICIES / TARJETAS                                             */
+/* ------------------------------------------------------------------ */
+
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-md);
+  box-shadow: var(--sombra-sm);
+}
+
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--radio-pill);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.etiqueta-azul  { background: var(--azul-50);  color: var(--azul-700); }
+.etiqueta-oro   { background: var(--oro-100);  color: var(--oro-700); }
+.etiqueta-verde { background: #E7EDE6;         color: var(--exito); }
+.etiqueta-roja  { background: #F6E9E6;         color: var(--error); }
+.etiqueta-gris  { background: var(--arena);    color: var(--tinta); }
+
+/* ------------------------------------------------------------------ */
+/*  ESTADOS VACÍOS Y CARGA                                             */
+/* ------------------------------------------------------------------ */
+
+.estado-vacio {
+  text-align: center;
+  padding: clamp(48px, 9vw, 90px) 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+.estado-vacio svg { color: var(--piedra); }
+
+.esqueleto {
+  background: linear-gradient(100deg, var(--lino) 30%, var(--arena) 50%, var(--lino) 70%);
+  background-size: 220% 100%;
+  animation: brillo 1.4s ease-in-out infinite;
+  border-radius: var(--radio-sm);
+}
+@keyframes brillo {
+  from { background-position: 180% 0; }
+  to   { background-position: -20% 0; }
+}
+
+.girador {
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--azul-200);
+  border-top-color: var(--azul-700);
+  border-radius: 50%;
+  animation: girar 0.7s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+.pantalla-carga {
+  min-height: 60vh;
+  display: grid;
+  place-items: center;
+  gap: 18px;
+}
+
+/* ------------------------------------------------------------------ */
+/*  ANIMACIONES                                                        */
+/* ------------------------------------------------------------------ */
+
+@keyframes aparecer {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+.aparecer { animation: aparecer 0.45s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Sólo para lectores de pantalla */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
 }

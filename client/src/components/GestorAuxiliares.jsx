@@ -1,157 +1,204 @@
-import { useState, useEffect } from 'react';
-import axios from 'axios';
-import './GestorAuxiliares.css'; // <--- IMPORTAR EL CSS
+import { useCallback, useEffect, useState } from 'react';
+
+import api, { mensajeDeError } from '../lib/api';
+import { useToast } from '../context/ToastContext';
+import './GestorAuxiliares.css';
+
+const TIPOS = [
+  { clave: 'marcas', titulo: 'Colecciones', singular: 'colección', placeholder: 'Mediterránea' },
+  { clave: 'categorias', titulo: 'Categorías', singular: 'categoría', placeholder: 'Velas' },
+  { clave: 'colores', titulo: 'Colores', singular: 'color', placeholder: 'Azul Cobalto' },
+];
 
 const GestorAuxiliares = () => {
-  const [marcas, setMarcas] = useState([]);
-  const [categorias, setCategorias] = useState([]);
-  const [colores, setColores] = useState([]);
+  const { exito, error: avisarError, confirmar } = useToast();
 
-  // Inputs controlados
-  const [nuevaMarca, setNuevaMarca] = useState('');
-  const [nuevaCategoria, setNuevaCategoria] = useState('');
-  const [nuevoColor, setNuevoColor] = useState('');
+  const [datos, setDatos] = useState({ marcas: [], categorias: [], colores: [] });
+  const [nuevos, setNuevos] = useState({ marcas: '', categorias: '', colores: '' });
+  const [hexNuevo, setHexNuevo] = useState('#1B3A73');
+  const [editando, setEditando] = useState(null); // { tipo, id, nombre }
+  const [cargando, setCargando] = useState(true);
 
-  const API_AUX = `${import.meta.env.VITE_API_URL}/auxiliares`;
-
-  // Cargar datos
-  const cargarAuxiliares = async () => {
+  const cargar = useCallback(async () => {
     try {
-      const [resM, resC, resCol] = await Promise.all([
-        axios.get(`${API_AUX}/marcas`),
-        axios.get(`${API_AUX}/categorias`),
-        axios.get(`${API_AUX}/colores`)
+      const [m, c, col] = await Promise.all([
+        api.get('/auxiliares/marcas'),
+        api.get('/auxiliares/categorias'),
+        api.get('/auxiliares/colores'),
       ]);
-      setMarcas(resM.data);
-      setCategorias(resC.data);
-      setColores(resCol.data);
-    } catch (error) {
-      console.error("Error cargando auxiliares", error);
+      setDatos({ marcas: m.data || [], categorias: c.data || [], colores: col.data || [] });
+    } catch (e) {
+      avisarError(mensajeDeError(e));
+    } finally {
+      setCargando(false);
     }
-  };
+  }, [avisarError]);
 
   useEffect(() => {
-    cargarAuxiliares();
-  }, []);
+    cargar();
+  }, [cargar]);
 
-  // Guardar (Genérico)
-  const guardar = async (tipo, valor, setValor) => {
-    if (!valor.trim()) return;
+  const crear = async (tipo) => {
+    const nombre = nuevos[tipo].trim();
+    if (!nombre) return;
+
     try {
-      let endpoint = '';
-      let payload = {};
-
-      if (tipo === 'marca') { endpoint = 'marcas'; payload = { nombre: valor }; }
-      if (tipo === 'categoria') { endpoint = 'categorias'; payload = { nombre: valor }; }
-      if (tipo === 'color') { endpoint = 'colores'; payload = { nombre: valor }; }
-
-      await axios.post(`${API_AUX}/${endpoint}`, payload);
-      setValor(''); // Limpiar input
-      cargarAuxiliares(); // Recargar listas
-    } catch (error) {
-      alert('Error al guardar');
+      const cuerpo = tipo === 'colores' ? { nombre, codigoHex: hexNuevo } : { nombre };
+      await api.post(`/auxiliares/${tipo}`, cuerpo);
+      setNuevos((n) => ({ ...n, [tipo]: '' }));
+      exito(`"${nombre}" se agregó.`);
+      cargar();
+    } catch (e) {
+      avisarError(mensajeDeError(e));
     }
   };
 
-  // Eliminar (Genérico)
-  const eliminar = async (tipo, id) => {
-    if (!window.confirm('¿Eliminar este elemento?')) return;
-    try {
-      let endpoint = '';
-      if (tipo === 'marca') endpoint = 'marcas';
-      if (tipo === 'categoria') endpoint = 'categorias';
-      if (tipo === 'color') endpoint = 'colores';
+  /* Renombrar propaga el cambio a los productos que ya usan ese nombre. */
+  const guardarEdicion = async () => {
+    const nombre = editando.nombre.trim();
+    if (!nombre) return;
 
-      await axios.delete(`${API_AUX}/${endpoint}/${id}`);
-      cargarAuxiliares();
-    } catch (error) {
-      alert('Error al eliminar');
+    try {
+      await api.put(`/auxiliares/${editando.tipo}/${editando.id}`, { nombre });
+      setEditando(null);
+      exito('Cambio guardado. Los productos se actualizaron.');
+      cargar();
+    } catch (e) {
+      avisarError(mensajeDeError(e));
+    }
+  };
+
+  const eliminar = async (tipo, item, singular) => {
+    const ok = await confirmar({
+      titulo: `¿Eliminar "${item.nombre}"?`,
+      mensaje: `Si hay productos usando esta ${singular}, el sistema no va a permitir borrarla.`,
+      confirmarTexto: 'Eliminar',
+      peligroso: true,
+    });
+    if (!ok) return;
+
+    try {
+      await api.delete(`/auxiliares/${tipo}/${item._id}`);
+      exito(`"${item.nombre}" eliminado.`);
+      cargar();
+    } catch (e) {
+      // El backend responde 409 si el elemento está en uso.
+      avisarError(mensajeDeError(e));
+    }
+  };
+
+  const cambiarHex = async (item, hex) => {
+    try {
+      await api.put(`/auxiliares/colores/${item._id}`, { codigoHex: hex });
+      setDatos((d) => ({
+        ...d,
+        colores: d.colores.map((c) => (c._id === item._id ? { ...c, codigoHex: hex } : c)),
+      }));
+    } catch (e) {
+      avisarError(mensajeDeError(e));
     }
   };
 
   return (
-    <div className="aux-container">
-      <div className="aux-grid">
-        
-        {/* TARJETA MARCAS */}
-        <div className="aux-card">
-          <h3 className="aux-title">Marcas</h3>
-          
-          <div className="aux-list">
-            {marcas.map(m => (
-              <div key={m._id} className="aux-tag">
-                {m.nombre}
-                <button className="btn-delete-tag" onClick={() => eliminar('marca', m._id)}>×</button>
-              </div>
-            ))}
+    <div className="aux">
+      {TIPOS.map(({ clave, titulo, singular, placeholder }) => (
+        <section key={clave} className="aux__card">
+          <header className="aux__cabecera">
+            <h3>{titulo}</h3>
+            <span className="aux__conteo">{datos[clave].length}</span>
+          </header>
+
+          <div className="aux__lista">
+            {cargando && <div className="esqueleto" style={{ height: 30 }} />}
+
+            {!cargando && datos[clave].length === 0 && (
+              <p className="aux__vacio">Todavía no hay {titulo.toLowerCase()}.</p>
+            )}
+
+            {datos[clave].map((item) => {
+              const enEdicion = editando?.tipo === clave && editando?.id === item._id;
+
+              return (
+                <div key={item._id} className="aux__item">
+                  {clave === 'colores' && (
+                    <input
+                      type="color"
+                      className="aux__color"
+                      value={item.codigoHex || '#1B3A73'}
+                      onChange={(e) => cambiarHex(item, e.target.value)}
+                      aria-label={`Color de ${item.nombre}`}
+                      title="Cambiar el tono que se muestra en la tienda"
+                    />
+                  )}
+
+                  {enEdicion ? (
+                    <input
+                      className="input aux__input-edicion"
+                      value={editando.nombre}
+                      onChange={(e) => setEditando((x) => ({ ...x, nombre: e.target.value }))}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') guardarEdicion();
+                        if (e.key === 'Escape') setEditando(null);
+                      }}
+                      autoFocus
+                    />
+                  ) : (
+                    <span className="aux__nombre">{item.nombre}</span>
+                  )}
+
+                  <div className="aux__acciones">
+                    {enEdicion ? (
+                      <>
+                        <button onClick={guardarEdicion} title="Guardar" className="aux__ok">✓</button>
+                        <button onClick={() => setEditando(null)} title="Cancelar">×</button>
+                      </>
+                    ) : (
+                      <>
+                        <button
+                          onClick={() => setEditando({ tipo: clave, id: item._id, nombre: item.nombre })}
+                          title="Renombrar"
+                          aria-label={`Renombrar ${item.nombre}`}
+                        >
+                          ✎
+                        </button>
+                        <button
+                          onClick={() => eliminar(clave, item, singular)}
+                          title="Eliminar"
+                          aria-label={`Eliminar ${item.nombre}`}
+                          className="aux__borrar"
+                        >
+                          ×
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
 
-          <div className="aux-form">
-            <input 
-              className="aux-input"
-              value={nuevaMarca} 
-              onChange={e => setNuevaMarca(e.target.value)} 
-              placeholder="Nueva Marca" 
+          <div className="aux__nuevo">
+            {clave === 'colores' && (
+              <input
+                type="color"
+                className="aux__color"
+                value={hexNuevo}
+                onChange={(e) => setHexNuevo(e.target.value)}
+                aria-label="Tono del nuevo color"
+              />
+            )}
+            <input
+              className="input"
+              placeholder={placeholder}
+              value={nuevos[clave]}
+              onChange={(e) => setNuevos((n) => ({ ...n, [clave]: e.target.value }))}
+              onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), crear(clave))}
+              aria-label={`Nueva ${singular}`}
             />
-            <button className="btn-add-aux" onClick={() => guardar('marca', nuevaMarca, setNuevaMarca)}>
-              +
-            </button>
+            <button className="btn btn-contorno btn-sm" onClick={() => crear(clave)}>+</button>
           </div>
-        </div>
-
-        {/* TARJETA CATEGORÍAS */}
-        <div className="aux-card">
-          <h3 className="aux-title">Categorías</h3>
-          
-          <div className="aux-list">
-            {categorias.map(c => (
-              <div key={c._id} className="aux-tag">
-                {c.nombre}
-                <button className="btn-delete-tag" onClick={() => eliminar('categoria', c._id)}>×</button>
-              </div>
-            ))}
-          </div>
-
-          <div className="aux-form">
-            <input 
-              className="aux-input"
-              value={nuevaCategoria} 
-              onChange={e => setNuevaCategoria(e.target.value)} 
-              placeholder="Nueva Categoría" 
-            />
-            <button className="btn-add-aux" onClick={() => guardar('categoria', nuevaCategoria, setNuevaCategoria)}>
-              +
-            </button>
-          </div>
-        </div>
-
-        {/* TARJETA COLORES */}
-        <div className="aux-card">
-          <h3 className="aux-title">Colores</h3>
-          
-          <div className="aux-list">
-            {colores.map(c => (
-              <div key={c._id} className="aux-tag">
-                {c.nombre}
-                <button className="btn-delete-tag" onClick={() => eliminar('color', c._id)}>×</button>
-              </div>
-            ))}
-          </div>
-
-          <div className="aux-form">
-            <input 
-              className="aux-input"
-              value={nuevoColor} 
-              onChange={e => setNuevoColor(e.target.value)} 
-              placeholder="Nuevo Color" 
-            />
-            <button className="btn-add-aux" onClick={() => guardar('color', nuevoColor, setNuevoColor)}>
-              +
-            </button>
-          </div>
-        </div>
-
-      </div>
+        </section>
+      ))}
     </div>
   );
 };

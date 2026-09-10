@@ -1,0 +1,62 @@
+.felipa-logo {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  line-height: 1;
+  user-select: none;
+}
+
+.felipa-logo__texto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.felipa-logo__nombre {
+  font-family: var(--fuente-display);
+  font-size: 1.72rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-indent: 0.2em; /* compensa el tracking del último caracter */
+  color: var(--logo-azul, var(--azul-700));
+}
+
+.felipa-logo__filete {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+}
+.felipa-logo__filete i {
+  flex: 1;
+  height: 1px;
+  background: var(--logo-azul, var(--azul-700));
+  opacity: 0.45;
+}
+.felipa-logo__filete b {
+  width: 4px;
+  height: 4px;
+  transform: rotate(45deg);
+  background: var(--logo-oro, var(--oro-500));
+}
+
+.felipa-logo__bajada {
+  font-family: var(--fuente-texto);
+  font-size: 0.56rem;
+  font-weight: 400;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em;
+  color: var(--logo-azul, var(--azul-700));
+  opacity: 0.82;
+}
+
+/* Versión compacta (navbar en scroll / mobile) */
+.felipa-logo--compacto .felipa-logo__nombre { font-size: 1.28rem; letter-spacing: 0.17em; }
+.felipa-logo--compacto .felipa-logo__bajada { font-size: 0.48rem; letter-spacing: 0.34em; }
+
+@media (max-width: 480px) {
+  .felipa-logo__nombre { font-size: 1.36rem; }
+  .felipa-logo__bajada { font-size: 0.48rem; letter-spacing: 0.32em; }
+}

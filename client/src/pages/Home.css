@@ -1,95 +1,216 @@
-/* client/src/pages/Home.css */
-.home-container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px 20px;
+/* ---------------- HERO ---------------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(170deg, var(--arena) 0%, var(--crema) 58%, var(--cal) 100%);
+  padding-block: clamp(64px, 12vw, 132px);
+  isolation: isolate;
 }
 
-.home-header {
-  text-align: center;
-  margin-bottom: 40px;
+/* Mancha de azulejo difuminada en la esquina, como un mantel bajo la luz */
+.hero__textura {
+  position: absolute;
+  top: -18%;
+  right: -12%;
+  width: min(58vw, 620px);
+  aspect-ratio: 1;
+  z-index: -1;
+  opacity: 0.5;
+  border-radius: 50%;
+  filter: blur(0.4px);
+  -webkit-mask-image: radial-gradient(circle at center, #000 32%, transparent 72%);
+  mask-image: radial-gradient(circle at center, #000 32%, transparent 72%);
 }
 
-.home-title {
-  font-size: 2.5rem;
-  font-weight: 700;
-  margin-bottom: 10px;
-  color: var(--primary);
-}
-
-.home-subtitle {
-  color: var(--text-light);
-  font-size: 1.1rem;
-}
-
-/* --- FILTROS --- */
-.filters-bar {
-  background-color: var(--white);
-  padding: 20px;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  margin-bottom: 30px;
+.hero__inner {
   display: flex;
-  gap: 15px;
-  flex-wrap: wrap; /* En celular bajan de línea */
+  flex-direction: column;
   align-items: center;
-}
-
-.search-input {
-  flex: 2; /* El buscador ocupa más espacio */
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: var(--radius);
-  font-family: inherit;
-  min-width: 200px;
-}
-
-.filter-select {
-  flex: 1;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: var(--radius);
-  font-family: inherit;
-  min-width: 150px;
-  background-color: white;
-  cursor: pointer;
-}
-
-.btn-clear {
-  padding: 10px 20px;
-  background: transparent;
-  border: 1px solid #ccc;
-  border-radius: var(--radius);
-  color: var(--text-light);
-  cursor: pointer;
-}
-
-.btn-clear:hover {
-  background: #eee;
-  color: var(--text-main);
-}
-
-/* --- GRILLA DE PRODUCTOS (LA MAGIA) --- */
-.products-grid {
-  display: grid;
-  /* Esto crea columnas automáticas que miden mínimo 260px */
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 30px; /* Espacio entre tarjetas */
-  justify-content: center;
-}
-
-.no-results {
   text-align: center;
-  padding: 50px;
-  color: var(--text-light);
-  font-size: 1.2rem;
-  grid-column: 1 / -1; /* Ocupa todo el ancho */
+  gap: 20px;
+  max-width: 760px;
 }
 
-/* Responsive para celular muy chico */
-@media (max-width: 600px) {
-  .filters-bar {
-    flex-direction: column;
-    align-items: stretch; /* Estira los inputs al 100% del ancho */
-  }
+.hero__eyebrow { color: var(--oro-700); }
+
+.hero__titulo {
+  font-size: clamp(2.6rem, 7.5vw, 5rem);
+  font-weight: 400;
+  line-height: 1.04;
+  color: var(--azul-900);
 }
+.hero__titulo em {
+  font-style: italic;
+  font-weight: 500;
+  color: var(--azul-700);
+  position: relative;
+}
+
+.hero__bajada {
+  font-size: clamp(0.98rem, 1.6vw, 1.1rem);
+  line-height: 1.8;
+  color: var(--tinta);
+  max-width: 52ch;
+}
+
+.hero__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.hero__filete { margin-top: 20px; }
+
+/* ---------------- PROMESAS ---------------- */
+.promesas {
+  background: var(--cal);
+  border-block: 1px solid var(--borde);
+  padding-block: clamp(30px, 4vw, 44px);
+}
+
+.promesas__grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(20px, 4vw, 48px);
+}
+
+.promesa {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+}
+
+.promesa__icono {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid var(--oro-300);
+  border-radius: var(--radio-sm);
+  color: var(--oro-700);
+}
+
+.promesa h4 {
+  font-family: var(--fuente-texto);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--azul-800);
+  margin-bottom: 4px;
+}
+
+.promesa p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--tinta-suave);
+}
+
+@media (max-width: 860px) {
+  .promesas__grid { grid-template-columns: 1fr; gap: 20px; }
+}
+
+/* ---------------- CATEGORÍAS ---------------- */
+.categorias-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 16px;
+}
+
+.categoria-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  border-radius: var(--radio-sm);
+  background: var(--arena) center / cover no-repeat;
+  isolation: isolate;
+  transition: transform var(--transicion), box-shadow var(--transicion);
+}
+
+.categoria-tile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(14, 32, 68, 0.72) 0%, rgba(14, 32, 68, 0.18) 55%, transparent 100%);
+  transition: background var(--transicion);
+}
+
+.categoria-tile:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--sombra-lg);
+}
+.categoria-tile:hover::after {
+  background: linear-gradient(to top, rgba(14, 32, 68, 0.82) 0%, rgba(27, 58, 115, 0.42) 100%);
+}
+
+.categoria-tile__patron {
+  position: absolute;
+  inset: 0;
+  opacity: 0.85;
+}
+
+.categoria-tile__nombre {
+  position: relative;
+  z-index: 2;
+  align-self: end;
+  width: 100%;
+  padding: 18px 16px;
+  text-align: center;
+  font-family: var(--fuente-display);
+  font-size: 1.24rem;
+  font-weight: 500;
+  color: var(--cal);
+  line-height: 1.2;
+}
+
+/* ---------------- DESTACADOS ---------------- */
+.destacados { background: var(--crema); }
+
+.grid-productos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+  gap: clamp(20px, 3vw, 36px);
+}
+
+.destacados__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: clamp(36px, 5vw, 56px);
+}
+
+@media (max-width: 560px) {
+  .grid-productos { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+}
+
+/* ---------------- FRANJA DE MARCA ---------------- */
+.franja {
+  padding-block: clamp(60px, 9vw, 110px);
+  color: var(--azul-200);
+}
+
+.franja__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 22px;
+}
+
+.franja__eyebrow { color: var(--oro-300); }
+
+.franja blockquote {
+  font-family: var(--fuente-display);
+  font-size: clamp(1.6rem, 3.6vw, 2.5rem);
+  font-style: italic;
+  font-weight: 300;
+  line-height: 1.35;
+  color: var(--cal);
+  max-width: 22ch;
+}
+
+.franja__filete { color: var(--azul-400); }

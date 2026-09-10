@@ -1,46 +1,90 @@
-// client/src/App.jsx
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import Home from './pages/Home';
-import AdminPanel from './pages/AdminPanel';
-import NavBar from './components/NavBar';
-import CartPage from './pages/CartPage';
-import LoginPage from './pages/LoginPage';
-import CompletarPerfil from './pages/CompletarPerfil';
-import MisCompras from './pages/MisCompras';
-import { useAuth } from './context/AuthContext';
+import { Suspense, lazy } from 'react';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 
-const RutaPrivadaAdmin = ({ children }) => {
-    const { user, userData, loading } = useAuth();
-    if (loading) return <p>Cargando...</p>;
-    if (!user || userData?.rol !== 'admin') return <Navigate to="/" />;
-    return children;
+import NavBar from './components/NavBar';
+import Footer from './components/Footer';
+import ScrollToTop from './components/ScrollToTop';
+import RutaPrivada from './components/RutaPrivada';
+import Logo from './components/Logo';
+
+import Home from './pages/Home';
+
+/*
+ * Las pantallas pesadas (panel admin, carrito, ficha) se cargan bajo demanda.
+ * Antes todo el sitio venía en un único bundle: quien sólo miraba el catálogo
+ * descargaba igual el formulario de productos y el gestor de ventas.
+ */
+const Tienda = lazy(() => import('./pages/Tienda'));
+const ProductoDetalle = lazy(() => import('./pages/ProductoDetalle'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const CompletarPerfil = lazy(() => import('./pages/CompletarPerfil'));
+const MisCompras = lazy(() => import('./pages/MisCompras'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
+const Nosotros = lazy(() => import('./pages/Nosotros'));
+const NoEncontrada = lazy(() => import('./pages/NoEncontrada'));
+
+const Cargando = () => (
+  <div className="pantalla-carga">
+    <Logo variante="marca" />
+    <div className="girador" role="status" aria-label="Cargando" />
+  </div>
+);
+
+/** El pie no se muestra en el panel ni en el login: ahí sólo estorba. */
+const Layout = ({ children }) => {
+  const { pathname } = useLocation();
+  const sinPie = pathname.startsWith('/admin') || pathname === '/login';
+
+  return (
+    <div className="app-layout">
+      <NavBar />
+      <main className="app-main" id="contenido">
+        {children}
+      </main>
+      {!sinPie && <Footer />}
+    </div>
+  );
 };
 
-function App() {
-  return (
-    <BrowserRouter>
-      <NavBar />
-      <Routes>
-        {/* Rutas Públicas (Cualquiera puede ver productos y armar carrito) */}
-        <Route path="/" element={<Home />} />
-        <Route path="/carrito" element={<CartPage />} />
-        <Route path="/mis-compras" element={<MisCompras />} />
-        
-        <Route path="/login" element={<LoginPage />} />
-        
-        {/* Solo accesible si faltan datos */}
-        <Route path="/completar-perfil" element={<CompletarPerfil />} />
+const App = () => (
+  <BrowserRouter>
+    <ScrollToTop />
 
-        {/* Ruta Admin */}
-        <Route path="/admin" element={
-            <RutaPrivadaAdmin>
-              <AdminPanel />
-            </RutaPrivadaAdmin>
-          } 
-        />
-      </Routes>
-    </BrowserRouter>
-  );
-}
+    <a href="#contenido" className="visualmente-oculto">Saltar al contenido</a>
+
+    <Layout>
+      <Suspense fallback={<Cargando />}>
+        <Routes>
+          {/* Públicas */}
+          <Route path="/" element={<Home />} />
+          <Route path="/tienda" element={<Tienda />} />
+          <Route path="/producto/:id" element={<ProductoDetalle />} />
+          <Route path="/nosotros" element={<Nosotros />} />
+          <Route path="/carrito" element={<CartPage />} />
+          <Route path="/login" element={<LoginPage />} />
+
+          {/* Requieren sesión */}
+          <Route
+            path="/completar-perfil"
+            element={<RutaPrivada><CompletarPerfil /></RutaPrivada>}
+          />
+          <Route
+            path="/mis-compras"
+            element={<RutaPrivada><MisCompras /></RutaPrivada>}
+          />
+
+          {/* Sólo administradores */}
+          <Route
+            path="/admin"
+            element={<RutaPrivada soloAdmin><AdminPanel /></RutaPrivada>}
+          />
+
+          <Route path="*" element={<NoEncontrada />} />
+        </Routes>
+      </Suspense>
+    </Layout>
+  </BrowserRouter>
+);
 
 export default App;

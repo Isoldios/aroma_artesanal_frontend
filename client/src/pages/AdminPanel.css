@@ -1,263 +1,220 @@
-/* client/src/pages/AdminPanel.css */
-/* Agrega esto al principio de AdminPanel.css */
+.admin { min-height: 70vh; padding-bottom: clamp(48px, 7vw, 84px); }
 
-.admin-header-row {
+/* ---------- Cabecera ---------- */
+.admin__cabecera {
+  background: var(--azul-800);
+  margin-bottom: clamp(22px, 3vw, 34px);
+}
+
+.admin__cabecera-inner {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 30px;
-  flex-wrap: wrap;
+  justify-content: space-between;
   gap: 20px;
-}
-
-.admin-tabs {
-  display: flex;
-  background-color: #e0e0e0;
-  padding: 5px;
-  border-radius: 50px; /* Píldora redondeada */
-}
-
-.tab-btn {
-  padding: 10px 25px;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  font-weight: 600;
-  color: #666;
-  border-radius: 40px;
-  transition: all 0.3s ease;
-  font-size: 0.95rem;
-}
-
-.tab-btn.active {
-  background-color: var(--primary); /* Negro */
-  color: white;
-  box-shadow: 0 4px 10px rgba(0,0,0,0.2);
-}
-
-.fade-in {
-  animation: fadeIn 0.3s ease-in-out;
-}
-
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.admin-container {
-  max-width: 1200px;
-  margin: 30px auto;
-  padding: 0 20px;
-}
-
-.admin-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 30px;
   flex-wrap: wrap;
-  gap: 15px;
+  padding-block: 20px;
 }
 
-.admin-title {
-  font-size: 2rem;
-  color: var(--primary);
-  font-weight: 700;
+.admin__titulo { display: flex; align-items: center; gap: 16px; }
+
+.admin__etiqueta {
+  padding-left: 16px;
+  border-left: 1px solid color-mix(in srgb, var(--azul-400) 45%, transparent);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--oro-300);
 }
 
-/* --- BARRA DE ACCIONES Y FILTROS --- */
-.admin-toolbar {
-  background-color: var(--white);
+.admin__tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  background: color-mix(in srgb, var(--azul-900) 55%, transparent);
+  border-radius: var(--radio-sm);
+}
+
+.admin__tabs button {
+  padding: 9px 20px;
+  border-radius: var(--radio-xs);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--azul-200);
+  transition: all var(--transicion);
+}
+.admin__tabs button:hover { color: var(--cal); }
+.admin__tabs button.activo { background: var(--cal); color: var(--azul-800); }
+
+/* ---------- Cuerpo ---------- */
+.admin__cuerpo { display: flex; flex-direction: column; gap: 18px; }
+
+.admin__acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+
+.admin__aux {
   padding: 20px;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  margin-bottom: 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  background: var(--arena);
+  border-radius: var(--radio-sm);
 }
 
-.admin-actions {
-  display: flex;
-  gap: 15px;
-  border-bottom: 1px solid #eee;
-  padding-bottom: 20px;
+.admin__filtros {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 9px;
+}
+.admin__filtros .input,
+.admin__filtros .select { padding: 10px 13px; font-size: 0.86rem; }
+.admin__filtros .select { padding-right: 34px; }
+
+.admin__conteo {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
-.admin-filters {
-  display: flex;
-  gap: 15px;
-  flex-wrap: wrap;
-}
+/* ---------- Tabla ---------- */
+.admin__tabla { display: flex; flex-direction: column; gap: 7px; }
 
-/* Reutilizamos estilos de inputs del home pero ajustados */
-.filter-input, .filter-select {
-  padding: 10px 15px;
-    border: 1px solid #646464;
-  border-radius: var(--radius);
-  flex: 1;
-  min-width: 150px;
-}
-
-.search-main {
-  flex: 2; /* El buscador es más ancho */
-}
-
-/* Botones */
-.btn-new {
-  background-color: var(--accent);
-  color: white;
-  padding: 10px 20px;
-  border: none;
-  border-radius: var(--radius);
-  font-weight: 600;
-  cursor: pointer;
-  display: flex;
+.admin__thead,
+.afila {
+  display: grid;
+  grid-template-columns: 2.2fr 1.2fr 0.9fr 0.7fr 1.1fr 0.7fr;
   align-items: center;
-  gap: 8px;
+  gap: 14px;
 }
 
-.btn-new:hover { background-color: var(--accent-hover); }
-
-.btn-aux {
-  background-color: transparent;
-  border: 1px solid var(--text-light);
-  color: var(--text-main);
-  padding: 10px 20px;
-  border-radius: var(--radius);
-  cursor: pointer;
-  font-weight: 600;
+.admin__thead {
+  padding: 0 18px 10px;
+  border-bottom: 1px solid var(--borde);
+}
+.admin__thead span {
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
 }
 
-.btn-aux:hover { background-color: #f0f0f0; }
-
-/* --- TABLA RESPONSIVA MODERNA --- */
-.table-container {
-  background: white;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  overflow: hidden; /* Redondea las esquinas de la tabla */
+.afila {
+  padding: 12px 18px;
+  background: var(--cal);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  transition: box-shadow var(--transicion);
 }
+.afila:hover { box-shadow: var(--sombra-md); }
 
-.admin-table {
-  width: 100%;
-  border-collapse: collapse;
-}
+.afila--inactiva { opacity: 0.58; background: var(--crema); }
 
-.admin-table th {
-  background-color: #f8f9fa;
-  color: var(--text-light);
-  font-weight: 600;
-  text-align: left;
-  padding: 15px;
-  border-bottom: 2px solid #eee;
-}
-
-.admin-table td {
-  padding: 15px;
-  border-bottom: 1px solid #eee;
-  vertical-align: middle;
-}
-
-.img-thumb {
-  width: 50px;
-  height: 50px;
+.afila__producto { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.afila__producto img {
+  width: 46px;
+  height: 56px;
   object-fit: cover;
-  border-radius: 4px;
-  border: 1px solid #eee;
+  border-radius: var(--radio-xs);
+  background: var(--arena);
+  flex-shrink: 0;
+}
+.afila__producto strong {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.afila__producto small { font-size: 0.72rem; color: var(--tinta-suave); }
+
+.afila__clasif { display: flex; flex-direction: column; min-width: 0; }
+.afila__clasif span { font-size: 0.85rem; }
+.afila__clasif small { font-size: 0.73rem; color: var(--tinta-suave); }
+
+.afila__precio { font-weight: 500; color: var(--azul-800); }
+
+.stock {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: var(--radio-pill);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.stock--ok   { background: #E9EFE8; color: #3D5A40; }
+.stock--bajo { background: #FBF2E3; color: #8A5F17; }
+.stock--sin  { background: #F8EAE7; color: var(--error); }
+
+.afila__estado { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.pastilla {
+  padding: 4px 11px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-pill);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--tinta-suave);
+  transition: all var(--transicion);
+}
+.pastilla:hover { border-color: var(--azul-400); }
+.pastilla.on {
+  background: var(--azul-50);
+  border-color: var(--azul-200);
+  color: var(--azul-700);
+}
+.pastilla--oro { padding: 4px 9px; }
+.pastilla--oro.on {
+  background: var(--oro-100);
+  border-color: var(--oro-300);
+  color: var(--oro-700);
 }
 
-/* Badge de Stock */
-.stock-badge {
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 0.85rem;
-  font-weight: 600;
+.afila__acciones { display: flex; gap: 4px; justify-content: flex-end; }
+.afila__acciones button {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radio-xs);
+  font-size: 0.95rem;
+  color: var(--tinta-suave);
+  transition: all var(--transicion);
 }
-.in-stock { background-color: #d4edda; color: #155724; }
-.low-stock { background-color: #fff3cd; color: #856404; }
-.no-stock { background-color: #f8d7da; color: #721c24; }
+.afila__acciones button:hover { background: var(--azul-50); color: var(--azul-700); }
+.afila__acciones .borrar:hover { background: #F6E9E6; color: var(--error); }
 
-/* Acciones de fila */
-.actions-cell {
-  display: flex;
-  gap: 10px;
-}
+/* ---------- Responsive: la tabla pasa a tarjetas ---------- */
+@media (max-width: 1080px) {
+  .admin__filtros { grid-template-columns: 1fr 1fr; }
+  .admin__filtros .input[type='search'] { grid-column: 1 / -1; }
 
-.btn-icon {
-  width: 35px;
-  height: 35px;
-  border: none;
-  border-radius: 4px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: 0.2s;
-}
+  .admin__thead { display: none; }
 
-.btn-edit { background-color: #e3f2fd; color: #0d47a1; }
-.btn-edit:hover { background-color: #bbdefb; }
-
-.btn-delete { background-color: #ffebee; color: #c62828; }
-.btn-delete:hover { background-color: #ffcdd2; }
-
-/* --- CONTENEDOR AUXILIARES --- */
-.aux-panel {
-  background-color: #f9f9f9;
-  padding: 20px;
-  margin-bottom: 20px;
-  border: 1px dashed #ccc;
-  border-radius: var(--radius);
-}
-
-/* --- MEDIA QUERY: TRANSFORMAR TABLA A TARJETAS EN MÓVIL --- */
-@media (max-width: 768px) {
-  .admin-header {
-    flex-direction: column;
-    align-items: flex-start;
+  .afila {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 16px;
+    padding: 16px;
   }
-  
-  .admin-actions, .admin-filters {
-    flex-direction: column;
-  }
+  .afila__producto { grid-column: 1 / -1; }
 
-  /* Ocultamos cabecera */
-  .admin-table thead { display: none; }
-
-  /* Hacemos que la tabla ocupe todo */
-  .admin-table, .admin-table tbody, .admin-table tr, .admin-table td {
-    display: block;
-    width: 100%;
-  }
-
-  .admin-table tr {
-    margin-bottom: 15px;
-    border: 1px solid #2a2828;
-    border-radius: 8px;
-    background: white;
-    padding: 10px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-  }
-
-  .admin-table td {
-    text-align: right; /* Contenido a la derecha */
-    padding: 10px 5px;
-    border-bottom: 1px solid #eee;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .admin-table td:last-child {
-    border-bottom: none;
-    justify-content: flex-end; /* Botones al final */
-  }
-
-  /* Truco CSS: Usamos data-label para poner el título a la izquierda */
-  .admin-table td::before {
+  /* Etiqueta con el nombre de la columna en cada celda */
+  .afila > div[data-label]::before {
     content: attr(data-label);
-    font-weight: 700;
-    color: #666;
-    float: left;
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--tinta-suave);
+    margin-bottom: 4px;
   }
+
+  .afila__acciones { justify-content: flex-start; }
+}
+
+@media (max-width: 620px) {
+  .admin__cabecera-inner { flex-direction: column; align-items: stretch; gap: 14px; }
+  .admin__titulo { justify-content: center; }
+  .admin__etiqueta { display: none; }
+  .admin__tabs button { flex: 1; text-align: center; }
+  .admin__filtros { grid-template-columns: 1fr; }
 }

@@ -1,0 +1,85 @@
+.pie { margin-top: auto; }
+
+.pie__cuerpo {
+  color: var(--azul-200);
+  padding-top: clamp(48px, 7vw, 76px);
+}
+
+.pie__grid {
+  display: grid;
+  grid-template-columns: 1.7fr repeat(3, 1fr);
+  gap: clamp(28px, 5vw, 56px);
+  padding-bottom: clamp(36px, 5vw, 56px);
+}
+
+.pie__marca { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+
+.pie__marca p {
+  font-size: 0.88rem;
+  line-height: 1.75;
+  color: color-mix(in srgb, var(--azul-200) 82%, transparent);
+  max-width: 40ch;
+}
+
+.pie__redes { display: flex; gap: 10px; }
+.pie__redes a {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--azul-400) 45%, transparent);
+  border-radius: var(--radio-sm);
+  color: var(--azul-200);
+  transition: all var(--transicion);
+}
+.pie__redes a:hover {
+  background: var(--oro-500);
+  border-color: var(--oro-500);
+  color: var(--azul-900);
+}
+
+.pie__col { display: flex; flex-direction: column; gap: 11px; }
+
+.pie__col h4 {
+  font-family: var(--fuente-texto);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--oro-300);
+  margin-bottom: 5px;
+}
+
+.pie__col a,
+.pie__col span {
+  font-size: 0.87rem;
+  color: color-mix(in srgb, var(--azul-200) 85%, transparent);
+}
+.pie__col a:hover { color: var(--cal); }
+
+.pie__horario { opacity: 0.65; font-size: 0.8rem !important; }
+
+.pie__legal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 22px;
+  border-top: 1px solid color-mix(in srgb, var(--azul-400) 26%, transparent);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  color: color-mix(in srgb, var(--azul-200) 62%, transparent);
+}
+
+.pie__legal-sep { color: var(--oro-500); font-size: 0.55rem; }
+
+@media (max-width: 900px) {
+  .pie__grid { grid-template-columns: 1fr 1fr; }
+  .pie__marca { grid-column: 1 / -1; }
+}
+
+@media (max-width: 520px) {
+  .pie__grid { grid-template-columns: 1fr; gap: 30px; }
+  .pie__legal { flex-direction: column; gap: 6px; text-align: center; }
+}

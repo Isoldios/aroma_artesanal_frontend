@@ -1,233 +1,401 @@
-import { useState, useEffect } from 'react';
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { storage } from '../../firebase';
-import axios from 'axios';
+import { useEffect, useMemo, useState } from 'react';
+import { ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 
-const FormularioProducto = ({ productoEditar, cerrarFormulario, alGuardar }) => {
-  const [formData, setFormData] = useState({
-    nombre: '',
-    marca: '',
-    categoria: '',
-    precio: '',
-    descripcion: '',
-    imagen: '',
-    stock: '', // Stock simple
-    tieneColores: false, // Switch
-    stockPorColor: [] // Array de objetos { nombre: 'Rojo', cantidad: 10 }
-  });
+import { storage } from '../lib/firebase';
+import api, { mensajeDeError } from '../lib/api';
+import { useToast } from '../context/ToastContext';
+import Modal from './Modal';
+import { precio as fmtPrecio } from '../lib/format';
+import { alFallarImagen } from '../lib/placeholder';
+import './FormularioProducto.css';
 
-  const [subiendo, setSubiendo] = useState(false); // Para mostrar "Cargando..."
-  // NUEVOS ESTADOS PARA LAS LISTAS DESPLEGABLES
-  const [listaMarcas, setListaMarcas] = useState([]);
-  const [listaCategorias, setListaCategorias] = useState([]);
-  const [listaColores, setListaColores] = useState([]);
+const VACIO = {
+  nombre: '',
+  marca: '',
+  categoria: '',
+  precio: '',
+  precioAnterior: '',
+  descripcion: '',
+  material: '',
+  medidas: '',
+  imagen: '',
+  imagenes: [],
+  stock: '',
+  tieneColores: false,
+  stockPorColor: [],
+  destacado: false,
+  activo: true,
+};
 
-  const [varianteTemp, setVarianteTemp] = useState({ colorSeleccionado: '', cantidad: '' });
+const MAX_MB = 5;
+const TIPOS_OK = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
-  const API_URL = `${import.meta.env.VITE_API_URL}/auxiliares`;
+const FormularioProducto = ({ abierto, productoEditar, alCerrar, alGuardar }) => {
+  const { error: avisarError, exito } = useToast();
+
+  const [form, setForm] = useState(VACIO);
+  const [listas, setListas] = useState({ marcas: [], categorias: [], colores: [] });
+  const [progreso, setProgreso] = useState(null);
+  const [guardando, setGuardando] = useState(false);
+  const [variante, setVariante] = useState({ nombre: '', cantidad: '' });
+
+  const editando = Boolean(productoEditar?._id);
 
   useEffect(() => {
-    const cargarListas = async () => {
-      try {
-        const [resM, resCat, resCol] = await Promise.all([
-          axios.get(`${API_URL}/marcas`),
-          axios.get(`${API_URL}/categorias`),
-          axios.get(`${API_URL}/colores`)
-        ]);
-        setListaMarcas(resM.data);
-        setListaCategorias(resCat.data);
-        setListaColores(resCol.data);
-      } catch (error) { console.error("Error cargando listas", error); }
-    };
-    cargarListas();
-  }, []);
+    if (!abierto) return;
+    Promise.all([
+      api.get('/auxiliares/marcas'),
+      api.get('/auxiliares/categorias'),
+      api.get('/auxiliares/colores'),
+    ])
+      .then(([m, c, col]) =>
+        setListas({ marcas: m.data || [], categorias: c.data || [], colores: col.data || [] })
+      )
+      .catch(() => avisarError('No pudimos cargar las listas de colecciones y categorías.'));
+  }, [abierto, avisarError]);
 
   useEffect(() => {
     if (productoEditar) {
-      setFormData({
+      setForm({
+        ...VACIO,
         ...productoEditar,
-        stockPorColor: productoEditar.stockPorColor || []
+        precioAnterior: productoEditar.precioAnterior ?? '',
+        imagenes: productoEditar.imagenes?.length
+          ? productoEditar.imagenes
+          : [productoEditar.imagen].filter(Boolean),
+        stockPorColor: productoEditar.stockPorColor || [],
       });
+    } else {
+      setForm(VACIO);
     }
-  }, [productoEditar]);
+    setVariante({ nombre: '', cantidad: '' });
+    setProgreso(null);
+  }, [productoEditar, abierto]);
 
-  const handleChange = (e) => {
-    const value = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
-    setFormData({ ...formData, [e.target.name]: value });
+  const stockTotal = useMemo(() => {
+    if (form.tieneColores) {
+      return form.stockPorColor.reduce((a, v) => a + Number(v.cantidad || 0), 0);
+    }
+    return Number(form.stock) || 0;
+  }, [form.tieneColores, form.stockPorColor, form.stock]);
+
+  const cambiar = (e) => {
+    const { name, type, checked, value } = e.target;
+    setForm((f) => ({ ...f, [name]: type === 'checkbox' ? checked : value }));
   };
 
-  const agregarVariante = () => {
-    if (!varianteTemp.colorSeleccionado || !varianteTemp.cantidad) return alert("Elige color y cantidad");
-    
-    // Evitar duplicados (ej: agregar Rojo dos veces)
-    const existe = formData.stockPorColor.find(item => item.nombre === varianteTemp.colorSeleccionado);
-    if (existe) return alert("Ese color ya está en la lista. Bórralo y agrégalo de nuevo si quieres cambiarlo.");
+  /* ---------- Imágenes ---------- */
+  const subirImagenes = async (e) => {
+    const archivos = Array.from(e.target.files || []);
+    if (!archivos.length) return;
 
-    const nuevaVariante = {
-      nombre: varianteTemp.colorSeleccionado,
-      cantidad: Number(varianteTemp.cantidad)
-    };
-
-    setFormData({
-      ...formData,
-      stockPorColor: [...formData.stockPorColor, nuevaVariante]
-    });
-    
-    // Limpiar inputs temporales
-    setVarianteTemp({ colorSeleccionado: '', cantidad: '' });
-  };
-
-  const eliminarVariante = (nombreColor) => {
-    setFormData({
-      ...formData,
-      stockPorColor: formData.stockPorColor.filter(item => item.nombre !== nombreColor)
-    });
-  };
-
-  const handleFileChange = async (e) => {
-    const archivo = e.target.files[0];
-
-    if (archivo) {
-      try {
-        setSubiendo(true);
-        // 1. Crear una referencia (dónde se guardará en Firebase)
-        // Usamos Date.now() para que el nombre sea único y no se sobrescriba
-        const storageRef = ref(storage, `productos/${Date.now()}-${archivo.name}`);
-        
-        // 2. Subir el archivo
-        await uploadBytes(storageRef, archivo);
-        
-        // 3. Obtener la URL pública para descargarla
-        const urlImagen = await getDownloadURL(storageRef);
-        
-        // 4. Guardar esa URL en nuestro estado del formulario
-        setFormData(prev => ({ ...prev, imagen: urlImagen }));
-        
-        console.log("Imagen subida:", urlImagen);
-      } catch (error) {
-        console.error("Error al subir imagen:", error);
-        alert("Error al subir la imagen");
-      } finally {
-        setSubiendo(false);
+    // Validación previa: antes se subía cualquier cosa de cualquier peso.
+    for (const a of archivos) {
+      if (!TIPOS_OK.includes(a.type)) {
+        avisarError(`"${a.name}" no es una imagen válida (usá JPG, PNG o WebP).`);
+        return;
+      }
+      if (a.size > MAX_MB * 1024 * 1024) {
+        avisarError(`"${a.name}" pesa más de ${MAX_MB} MB. Comprimila antes de subirla.`);
+        return;
       }
     }
+
+    try {
+      const urls = [];
+      for (const [i, archivo] of archivos.entries()) {
+        const nombreLimpio = archivo.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const destino = ref(storage, `productos/${Date.now()}-${nombreLimpio}`);
+        const tarea = uploadBytesResumable(destino, archivo);
+
+        await new Promise((resolver, rechazar) => {
+          tarea.on(
+            'state_changed',
+            (snap) => {
+              const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
+              setProgreso({ actual: i + 1, total: archivos.length, pct });
+            },
+            rechazar,
+            resolver
+          );
+        });
+
+        urls.push(await getDownloadURL(destino));
+      }
+
+      setForm((f) => {
+        const galeria = [...f.imagenes, ...urls];
+        return { ...f, imagenes: galeria, imagen: f.imagen || galeria[0] };
+      });
+      exito(`${urls.length} imagen(es) subida(s).`);
+    } catch (err) {
+      console.error(err);
+      avisarError('No pudimos subir la imagen. Revisá las reglas de Firebase Storage.');
+    } finally {
+      setProgreso(null);
+      e.target.value = '';
+    }
   };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (formData.tieneColores && formData.stockPorColor.length === 0) {
-      return alert("Activaste 'Tiene Colores' pero no agregaste ninguno.");
-    }
-    alGuardar(formData);
+  const quitarImagen = (url) => {
+    setForm((f) => {
+      const galeria = f.imagenes.filter((i) => i !== url);
+      return { ...f, imagenes: galeria, imagen: f.imagen === url ? galeria[0] || '' : f.imagen };
+    });
   };
+
+  const hacerPortada = (url) => setForm((f) => ({ ...f, imagen: url }));
+
+  /* ---------- Variantes ---------- */
+  const agregarVariante = () => {
+    const nombre = variante.nombre.trim();
+    const cantidad = Number(variante.cantidad);
+
+    if (!nombre) return avisarError('Elegí un color.');
+    if (!Number.isFinite(cantidad) || cantidad < 0) return avisarError('Ingresá una cantidad válida.');
+    if (form.stockPorColor.some((v) => v.nombre === nombre)) {
+      return avisarError('Ese color ya está en la lista. Editá la cantidad ahí.');
+    }
+
+    const hex = listas.colores.find((c) => c.nombre === nombre)?.codigoHex || '';
+    setForm((f) => ({ ...f, stockPorColor: [...f.stockPorColor, { nombre, cantidad, codigoHex: hex }] }));
+    setVariante({ nombre: '', cantidad: '' });
+    return undefined;
+  };
+
+  /* Antes había que borrar y volver a agregar el color para cambiar el stock. */
+  const editarVariante = (nombre, cantidad) => {
+    setForm((f) => ({
+      ...f,
+      stockPorColor: f.stockPorColor.map((v) =>
+        v.nombre === nombre ? { ...v, cantidad: Math.max(0, Number(cantidad) || 0) } : v
+      ),
+    }));
+  };
+
+  const quitarVariante = (nombre) => {
+    setForm((f) => ({ ...f, stockPorColor: f.stockPorColor.filter((v) => v.nombre !== nombre) }));
+  };
+
+  /* ---------- Guardar ---------- */
+  const enviar = async (e) => {
+    e.preventDefault();
+
+    if (form.tieneColores && form.stockPorColor.length === 0) {
+      return avisarError('Activaste las variantes de color pero no agregaste ninguna.');
+    }
+    if (form.precioAnterior && Number(form.precioAnterior) <= Number(form.precio)) {
+      return avisarError('El precio anterior debe ser mayor al precio actual.');
+    }
+
+    setGuardando(true);
+    try {
+      const carga = {
+        ...form,
+        precio: Number(form.precio),
+        precioAnterior: form.precioAnterior ? Number(form.precioAnterior) : null,
+        stock: form.tieneColores ? stockTotal : Number(form.stock) || 0,
+      };
+      await alGuardar(carga);
+    } catch (err) {
+      avisarError(mensajeDeError(err));
+    } finally {
+      setGuardando(false);
+    }
+    return undefined;
+  };
+
+  const coloresDisponibles = listas.colores.filter(
+    (c) => !form.stockPorColor.some((v) => v.nombre === c.nombre)
+  );
 
   return (
-    <div style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.5)', display: 'flex', justifyContent: 'center', alignItems: 'center', zIndex: 1000 }}>
-      <div style={{ background: 'white', padding: '20px', borderRadius: '8px', width: '500px', maxHeight: '90vh', overflowY: 'auto' }}>
-        <h2>{productoEditar ? 'Editar Producto' : 'Nuevo Producto'}</h2>
-        
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-          <input name="nombre" placeholder="Nombre" value={formData.nombre} onChange={handleChange} required />
-          
-          <select name="marca" value={formData.marca} onChange={handleChange} required>
-            <option value="">-- Marca --</option>
-            {listaMarcas.map(m => <option key={m._id} value={m.nombre}>{m.nombre}</option>)}
-          </select>
+    <Modal abierto={abierto} alCerrar={alCerrar} titulo={editando ? 'Editar producto' : 'Nuevo producto'} ancho={720}>
+      <form className="fprod" onSubmit={enviar}>
+        {/* --- Datos básicos --- */}
+        <fieldset className="fprod__grupo">
+          <legend>Datos de la pieza</legend>
 
-          <select name="categoria" value={formData.categoria} onChange={handleChange} required>
-            <option value="">-- Categoría --</option>
-            {listaCategorias.map(c => <option key={c._id} value={c.nombre}>{c.nombre}</option>)}
-          </select>
+          <div className="campo">
+            <label className="campo-label" htmlFor="f-nombre">Nombre *</label>
+            <input id="f-nombre" name="nombre" className="input" required maxLength={140}
+              value={form.nombre} onChange={cambiar} placeholder="Vela Busto Griego" />
+          </div>
 
-          <input type="number" name="precio" placeholder="Precio" value={formData.precio} onChange={handleChange} required />
-          
-          <textarea name="descripcion" placeholder="Descripción" value={formData.descripcion} onChange={handleChange} />
+          <div className="fprod__fila">
+            <div className="campo">
+              <label className="campo-label" htmlFor="f-marca">Colección *</label>
+              <select id="f-marca" name="marca" className="select" required value={form.marca} onChange={cambiar}>
+                <option value="">— Elegir —</option>
+                {listas.marcas.map((m) => <option key={m._id} value={m.nombre}>{m.nombre}</option>)}
+              </select>
+            </div>
 
-          {/* --- SECCION DE STOCK INTELIGENTE --- */}
-          <div style={{ border: '1px solid #ddd', padding: '10px', borderRadius: '5px', background: '#f9f9f9' }}>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontWeight: 'bold', marginBottom: '10px' }}>
-              <input 
-                type="checkbox" 
-                name="tieneColores" 
-                checked={formData.tieneColores} 
-                onChange={handleChange} 
-              />
-              ¿Este producto tiene variantes de color?
-            </label>
+            <div className="campo">
+              <label className="campo-label" htmlFor="f-cat">Categoría *</label>
+              <select id="f-cat" name="categoria" className="select" required value={form.categoria} onChange={cambiar}>
+                <option value="">— Elegir —</option>
+                {listas.categorias.map((c) => <option key={c._id} value={c.nombre}>{c.nombre}</option>)}
+              </select>
+            </div>
+          </div>
 
-            {!formData.tieneColores ? (
-              // CASO A: STOCK SIMPLE
-              <input 
-                type="number" 
-                name="stock" 
-                placeholder="Cantidad de Stock Total" 
-                value={formData.stock} 
-                onChange={handleChange} 
-                required={!formData.tieneColores} // Solo requerido si NO tiene colores
-              />
-            ) : (
-              // CASO B: STOCK POR COLORES
-              <div>
-                <p style={{ fontSize: '0.9rem', color: '#666' }}>Agrega el stock disponible por cada color:</p>
-                
-                {/* Inputs para agregar nueva variante */}
-                <div style={{ display: 'flex', gap: '5px', marginBottom: '10px' }}>
-                  <select 
-                    value={varianteTemp.colorSeleccionado}
-                    onChange={e => setVarianteTemp({ ...varianteTemp, colorSeleccionado: e.target.value })}
-                    style={{ flex: 1 }}
-                  >
-                    <option value="">- Elegir Color -</option>
-                    {listaColores.map(c => <option key={c._id} value={c.nombre}>{c.nombre}</option>)}
-                  </select>
-                  
-                  <input 
-                    type="number" 
-                    placeholder="Cant." 
-                    style={{ width: '70px' }}
-                    value={varianteTemp.cantidad}
-                    onChange={e => setVarianteTemp({ ...varianteTemp, cantidad: e.target.value })}
-                  />
-                  
-                  <button type="button" onClick={agregarVariante} style={{ background: '#28a745', color: 'white', border: 'none' }}>+</button>
+          <div className="fprod__fila">
+            <div className="campo">
+              <label className="campo-label" htmlFor="f-precio">Precio *</label>
+              <input id="f-precio" name="precio" className="input" type="number" min="0" step="1" required
+                value={form.precio} onChange={cambiar} />
+            </div>
+
+            <div className="campo">
+              <label className="campo-label" htmlFor="f-precio-ant">Precio anterior (oferta)</label>
+              <input id="f-precio-ant" name="precioAnterior" className="input" type="number" min="0" step="1"
+                value={form.precioAnterior} onChange={cambiar} placeholder="Opcional" />
+            </div>
+          </div>
+
+          <div className="fprod__fila">
+            <div className="campo">
+              <label className="campo-label" htmlFor="f-material">Material</label>
+              <input id="f-material" name="material" className="input" value={form.material} onChange={cambiar}
+                placeholder="Cerámica esmaltada" />
+            </div>
+            <div className="campo">
+              <label className="campo-label" htmlFor="f-medidas">Medidas</label>
+              <input id="f-medidas" name="medidas" className="input" value={form.medidas} onChange={cambiar}
+                placeholder="12 × 12 × 15 cm" />
+            </div>
+          </div>
+
+          <div className="campo">
+            <label className="campo-label" htmlFor="f-desc">Descripción</label>
+            <textarea id="f-desc" name="descripcion" className="textarea" rows="3"
+              value={form.descripcion} onChange={cambiar}
+              placeholder="Contá de dónde viene la pieza y cómo se usa." />
+          </div>
+        </fieldset>
+
+        {/* --- Imágenes --- */}
+        <fieldset className="fprod__grupo">
+          <legend>Imágenes</legend>
+
+          <label className="fprod__dropzone">
+            <input type="file" accept="image/*" multiple onChange={subirImagenes} disabled={Boolean(progreso)} />
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" />
+            </svg>
+            <span>{progreso ? `Subiendo ${progreso.actual}/${progreso.total}…` : 'Elegir imágenes'}</span>
+            <small>JPG, PNG o WebP · hasta {MAX_MB} MB cada una</small>
+          </label>
+
+          {progreso && (
+            <div className="fprod__barra" role="progressbar" aria-valuenow={progreso.pct} aria-valuemin={0} aria-valuemax={100}>
+              <span style={{ width: `${progreso.pct}%` }} />
+            </div>
+          )}
+
+          {form.imagenes.length > 0 && (
+            <div className="fprod__galeria">
+              {form.imagenes.map((url) => (
+                <div key={url} className={`fprod__thumb ${form.imagen === url ? 'portada' : ''}`}>
+                  <img src={url} alt="" onError={alFallarImagen} />
+                  {form.imagen === url && <span className="fprod__badge">Portada</span>}
+                  <div className="fprod__thumb-acciones">
+                    {form.imagen !== url && (
+                      <button type="button" onClick={() => hacerPortada(url)} title="Usar como portada">★</button>
+                    )}
+                    <button type="button" onClick={() => quitarImagen(url)} title="Quitar">×</button>
+                  </div>
                 </div>
+              ))}
+            </div>
+          )}
+        </fieldset>
 
-                {/* Lista de variantes agregadas */}
-                <ul style={{ listStyle: 'none', padding: 0 }}>
-                  {formData.stockPorColor.map((item, idx) => (
-                    <li key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '5px', borderBottom: '1px solid #eee' }}>
-                      <span>{item.nombre} - <strong>{item.cantidad} u.</strong></span>
-                      <button 
-                        type="button" 
-                        onClick={() => eliminarVariante(item.nombre)}
-                        style={{ color: 'red', border: 'none', background: 'none', cursor: 'pointer' }}
-                      >
-                        X
-                      </button>
+        {/* --- Stock --- */}
+        <fieldset className="fprod__grupo">
+          <legend>Stock</legend>
+
+          <label className="fprod__switch">
+            <input type="checkbox" name="tieneColores" checked={form.tieneColores} onChange={cambiar} />
+            <span className="fprod__switch-pista" aria-hidden="true"><i /></span>
+            <span>Esta pieza viene en varios colores</span>
+          </label>
+
+          {!form.tieneColores ? (
+            <div className="campo">
+              <label className="campo-label" htmlFor="f-stock">Unidades disponibles *</label>
+              <input id="f-stock" name="stock" className="input" type="number" min="0" step="1"
+                required={!form.tieneColores} value={form.stock} onChange={cambiar} />
+            </div>
+          ) : (
+            <div className="fprod__variantes">
+              <div className="fprod__variante-nueva">
+                <select className="select" value={variante.nombre}
+                  onChange={(e) => setVariante((v) => ({ ...v, nombre: e.target.value }))}>
+                  <option value="">— Color —</option>
+                  {coloresDisponibles.map((c) => <option key={c._id} value={c.nombre}>{c.nombre}</option>)}
+                </select>
+                <input className="input" type="number" min="0" placeholder="Cant." value={variante.cantidad}
+                  onChange={(e) => setVariante((v) => ({ ...v, cantidad: e.target.value }))} />
+                <button type="button" className="btn btn-contorno btn-sm" onClick={agregarVariante}>Agregar</button>
+              </div>
+
+              {form.stockPorColor.length > 0 && (
+                <ul className="fprod__lista-variantes">
+                  {form.stockPorColor.map((v) => (
+                    <li key={v.nombre}>
+                      <span className="fprod__punto" style={{ background: v.codigoHex || '#D6C9B8' }} aria-hidden="true" />
+                      <span className="fprod__variante-nombre">{v.nombre}</span>
+                      <input className="input" type="number" min="0" value={v.cantidad}
+                        onChange={(e) => editarVariante(v.nombre, e.target.value)}
+                        aria-label={`Stock de ${v.nombre}`} />
+                      <button type="button" onClick={() => quitarVariante(v.nombre)} aria-label={`Quitar ${v.nombre}`}>×</button>
                     </li>
                   ))}
                 </ul>
-                
-                {/* Calculadora visual del total */}
-                <div style={{ textAlign: 'right', fontSize: '0.9rem', fontWeight: 'bold', marginTop: '5px' }}>
-                   Stock Total Calculado: {formData.stockPorColor.reduce((acc, it) => acc + Number(it.cantidad), 0)}
-                </div>
-              </div>
+              )}
+
+              <p className="fprod__total-stock">Stock total calculado: <strong>{stockTotal} u.</strong></p>
+            </div>
+          )}
+        </fieldset>
+
+        {/* --- Visibilidad --- */}
+        <fieldset className="fprod__grupo">
+          <legend>Publicación</legend>
+          <div className="fprod__fila">
+            <label className="fprod__switch">
+              <input type="checkbox" name="activo" checked={form.activo} onChange={cambiar} />
+              <span className="fprod__switch-pista" aria-hidden="true"><i /></span>
+              <span>Visible en la tienda</span>
+            </label>
+            <label className="fprod__switch">
+              <input type="checkbox" name="destacado" checked={form.destacado} onChange={cambiar} />
+              <span className="fprod__switch-pista" aria-hidden="true"><i /></span>
+              <span>Destacar en el inicio</span>
+            </label>
+          </div>
+        </fieldset>
+
+        {/* --- Vista previa del precio --- */}
+        {form.precio !== '' && (
+          <p className="fprod__preview">
+            Se mostrará como <strong>{fmtPrecio(form.precio)}</strong>
+            {form.precioAnterior && Number(form.precioAnterior) > Number(form.precio) && (
+              <> · antes <s>{fmtPrecio(form.precioAnterior)}</s></>
             )}
-          </div>
+          </p>
+        )}
 
-          <label style={{fontWeight: 'bold', fontSize: '14px', marginTop: '10px'}}>Imagen:</label>
-          <input type="file" onChange={handleFileChange} accept="image/*" />
-          {subiendo && <p>Subiendo...</p>}
-          {formData.imagen && <img src={formData.imagen} alt="Vista previa" style={{ width: '80px', height: '80px', objectFit: 'cover', margin: '0 auto' }} />}
-
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: '20px' }}>
-            <button type="button" onClick={cerrarFormulario} style={{ background: '#ccc', border: 'none', padding: '10px' }}>Cancelar</button>
-            <button type="submit" disabled={subiendo} style={{ background: '#007bff', color: 'white', border: 'none', padding: '10px' }}>Guardar</button>
-          </div>
-        </form>
-      </div>
-    </div>
+        <div className="fprod__acciones">
+          <button type="button" className="btn btn-fantasma" onClick={alCerrar}>Cancelar</button>
+          <button type="submit" className="btn btn-primario" disabled={guardando || Boolean(progreso)}>
+            {guardando ? 'Guardando…' : editando ? 'Guardar cambios' : 'Crear producto'}
+          </button>
+        </div>
+      </form>
+    </Modal>
   );
 };
 

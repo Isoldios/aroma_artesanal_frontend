@@ -1,0 +1,181 @@
+.tienda { padding-bottom: clamp(56px, 8vw, 96px); }
+
+.tienda__hero {
+  padding-block: clamp(40px, 6vw, 72px);
+  border-bottom: 1px solid var(--borde);
+  margin-bottom: clamp(28px, 4vw, 48px);
+}
+
+.tienda__hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.tienda__hero h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); }
+
+/* ---------- Layout ---------- */
+.tienda__layout {
+  display: grid;
+  grid-template-columns: 254px 1fr;
+  gap: clamp(24px, 4vw, 52px);
+  align-items: start;
+}
+
+/* ---------- Filtros ---------- */
+.filtros {
+  position: sticky;
+  top: calc(var(--nav-alto) + 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 24px;
+  background: var(--cal);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+}
+
+.filtros__cabecera { display: flex; align-items: center; justify-content: space-between; }
+
+.filtros__cabecera h2 {
+  font-family: var(--fuente-texto);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--oro-700);
+}
+
+.filtros__cerrar { display: none; font-size: 1.6rem; line-height: 1; color: var(--tinta); }
+
+.filtros__precio {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+.filtros__precio span { color: var(--tinta-suave); }
+.filtros__precio .input { padding: 10px 11px; font-size: 0.86rem; }
+
+.filtros__fondo { display: none; }
+
+/* ---------- Barra de resultados ---------- */
+.tienda__barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 18px;
+  margin-bottom: 22px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.tienda__conteo {
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.tienda__orden {
+  width: auto;
+  min-width: 208px;
+  padding: 9px 38px 9px 13px;
+  font-size: 0.84rem;
+}
+
+.tienda__btn-filtros { display: none; }
+
+/* ---------- Chips ---------- */
+.tienda__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  background: var(--azul-50);
+  border: 1px solid var(--azul-200);
+  border-radius: var(--radio-pill);
+  font-size: 0.78rem;
+  color: var(--azul-800);
+  transition: all var(--transicion);
+}
+.chip:hover { background: var(--azul-200); }
+.chip span { font-size: 0.95rem; line-height: 1; opacity: 0.7; }
+
+/* ---------- Paginación ---------- */
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(36px, 5vw, 60px);
+  flex-wrap: wrap;
+}
+
+.paginacion__numeros { display: flex; align-items: center; gap: 4px; }
+.paginacion__item { display: inline-flex; align-items: center; gap: 4px; }
+.paginacion__puntos { color: var(--tinta-suave); padding-inline: 2px; }
+
+.paginacion__num {
+  min-width: 36px;
+  height: 36px;
+  padding: 0 9px;
+  border-radius: var(--radio-sm);
+  font-size: 0.86rem;
+  color: var(--tinta);
+  border: 1px solid transparent;
+  transition: all var(--transicion);
+}
+.paginacion__num:hover { border-color: var(--borde); color: var(--azul-700); }
+.paginacion__num.activo {
+  background: var(--azul-700);
+  border-color: var(--azul-700);
+  color: var(--cal);
+  font-weight: 500;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .tienda__layout { grid-template-columns: 1fr; }
+
+  .filtros {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1500;
+    width: min(320px, 88vw);
+    border-radius: 0;
+    border-right: 1px solid var(--borde);
+    overflow-y: auto;
+    transform: translateX(-101%);
+    transition: transform 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .filtros.abierto { transform: none; }
+
+  .filtros__cerrar { display: block; }
+  .tienda__btn-filtros { display: inline-flex; }
+
+  .filtros__fondo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1400;
+    background: rgba(14, 32, 68, 0.4);
+    animation: aparecer 0.2s ease both;
+  }
+}
+
+@media (max-width: 560px) {
+  .tienda__barra { flex-wrap: wrap; }
+  .tienda__orden { min-width: 0; flex: 1; }
+  .tienda__conteo { order: 3; width: 100%; }
+}

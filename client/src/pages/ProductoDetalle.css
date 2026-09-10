@@ -1,0 +1,209 @@
+.pdet { padding-top: clamp(20px, 3vw, 34px); }
+
+/* ---------- Miga de pan ---------- */
+.miga {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 0.76rem;
+  color: var(--tinta-suave);
+  margin-bottom: clamp(22px, 3vw, 36px);
+}
+.miga a:hover { color: var(--azul-700); }
+.miga span { opacity: 0.45; }
+
+/* ---------- Layout ---------- */
+.pdet__grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(28px, 5vw, 70px);
+  align-items: start;
+  padding-bottom: clamp(40px, 6vw, 72px);
+}
+
+/* ---------- Galería ---------- */
+.pdet__galeria {
+  position: sticky;
+  top: calc(var(--nav-alto) + 20px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pdet__principal {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radio-sm);
+  background: var(--arena);
+}
+.pdet__principal img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: aparecer 0.4s ease both;
+}
+
+.pdet__descuento { position: absolute; top: 16px; left: 16px; }
+
+.pdet__miniaturas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+  gap: 10px;
+}
+
+.pdet__mini {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radio-xs);
+  border: 1px solid var(--borde);
+  background: var(--arena);
+  padding: 0;
+  transition: border-color var(--transicion), opacity var(--transicion);
+  opacity: 0.68;
+}
+.pdet__mini img { width: 100%; height: 100%; object-fit: cover; }
+.pdet__mini:hover { opacity: 1; }
+.pdet__mini.activa { opacity: 1; border-color: var(--azul-700); }
+
+/* ---------- Información ---------- */
+.pdet__info { display: flex; flex-direction: column; gap: 16px; }
+
+.pdet__info h1 {
+  font-size: clamp(1.9rem, 3.6vw, 2.9rem);
+  line-height: 1.12;
+}
+
+.pdet__precio {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.pdet__precio strong {
+  font-family: var(--fuente-display);
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  font-weight: 600;
+  color: var(--azul-800);
+}
+.pdet__precio s { font-size: 1rem; color: var(--tinta-suave); }
+
+.pdet__stock { display: flex; }
+
+.pdet__descripcion {
+  color: var(--tinta);
+  line-height: 1.85;
+  padding-top: 6px;
+  border-top: 1px solid var(--borde);
+}
+
+.pdet__bloque { display: flex; flex-direction: column; gap: 10px; }
+
+.pdet__color-elegido {
+  color: var(--azul-800);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
+.pdet__colores { display: flex; flex-wrap: wrap; gap: 11px; }
+
+.muestra--grande { width: 30px; height: 30px; }
+
+/* ---------- Compra ---------- */
+.pdet__compra {
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 10px;
+  align-items: stretch;
+  margin-top: 6px;
+}
+
+.contador {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  background: var(--cal);
+  overflow: hidden;
+}
+.contador button {
+  width: 40px;
+  height: 100%;
+  min-height: 46px;
+  font-size: 1.1rem;
+  color: var(--tinta);
+  transition: background var(--transicion);
+}
+.contador button:hover:not(:disabled) { background: var(--arena); color: var(--azul-800); }
+.contador button:disabled { opacity: 0.35; cursor: not-allowed; }
+.contador span {
+  min-width: 38px;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.pdet__btn { padding-inline: 14px; }
+
+.pdet__aviso {
+  font-size: 0.82rem;
+  color: var(--oro-700);
+}
+
+/* ---------- Ficha técnica ---------- */
+.pdet__ficha {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 10px 24px;
+  padding: 20px 0 0;
+  margin-top: 8px;
+  border-top: 1px solid var(--borde);
+  font-size: 0.87rem;
+}
+.pdet__ficha dt {
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+  padding-top: 2px;
+}
+.pdet__ficha dd { color: var(--texto); }
+
+.pdet__notas {
+  padding: 16px 18px;
+  background: var(--arena);
+  border-radius: var(--radio-sm);
+  border-left: 2px solid var(--oro-500);
+}
+.pdet__notas p { font-size: 0.83rem; color: var(--tinta); }
+.pdet__notas p + p { margin-top: 5px; }
+
+/* ---------- Relacionados ---------- */
+.pdet__relacionados {
+  background: var(--crema);
+  border-top: 1px solid var(--borde);
+}
+
+/* ---------- Esqueleto ---------- */
+.pdet__cargando {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: clamp(28px, 5vw, 70px);
+  padding-block: clamp(30px, 5vw, 56px);
+}
+.pdet__cargando-img { aspect-ratio: 4 / 5; }
+.pdet__cargando-texto { display: flex; flex-direction: column; gap: 16px; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .pdet__grid,
+  .pdet__cargando { grid-template-columns: 1fr; }
+  .pdet__galeria { position: static; }
+}
+
+@media (max-width: 560px) {
+  .pdet__compra { grid-template-columns: auto 1fr; }
+  .pdet__compra .pdet__btn:last-child { grid-column: 1 / -1; }
+}
