@@ -6,7 +6,10 @@ export default defineConfig({
 
   server: {
     port: 5173,
-    open: true,
+    // Ojo: NO usar `open: true`. En una máquina sin entorno gráfico (Vercel,
+    // Docker, CI) Vite intenta lanzar el navegador con xdg-open y el proceso
+    // muere con "spawn xdg-open ENOENT". Para abrirlo automáticamente en tu
+    // máquina, usá `npm run dev -- --open` en vez de configurarlo acá.
   },
 
   build: {
